@@ -107,6 +107,14 @@
   </div>
 </section>
 
+<section class="section" id="explainer">
+  <div class="container is-max-desktop">
+    <video class="explainer-video" src="./static/videos/explainer.mp4" poster="./static/images/explainer_poster.jpg"
+           autoplay muted loop playsinline controls preload="auto"
+           aria-label="Explainer: a model answers a problem correctly but gives the same answer after a contradictory premise is added. Models labeled on the same problem get the same label, so linear probes read the problem's difficulty from the model's hidden states, a threshold turns it into robust or spurious, and the predictions beat the baselines on both tracks."></video>
+  </div>
+</section>
+
 <section class="section" id="abstract">
   <div class="container is-max-desktop">
     <div class="columns is-centered has-text-centered">
@@ -499,6 +507,8 @@
     show(0);
     bar.hidden = false;
   }).catch(function () {});
+
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelector('.explainer-video').pause();
 
   document.querySelector('.navbar-burger').addEventListener('click', function () {
     this.classList.toggle('is-active');
