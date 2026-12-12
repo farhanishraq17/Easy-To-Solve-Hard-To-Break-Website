@@ -11,8 +11,21 @@ body {
 }
 
 .footer .icon-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.25rem 0.9rem;
   font-size: 25px;
   color: #000;
+}
+
+.footer .icon-link span {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.footer .icon-link:hover span {
+  text-decoration: underline;
 }
 
 .link-block a {
@@ -115,10 +128,25 @@ section[id] {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
-.brand {
+/* The brand is the paper's subtitle: let it shrink and wrap instead of pushing the links off screen. */
+.navbar-brand {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.navbar-item.brand {
+  flex-shrink: 1;
   font-family: 'Google Sans', sans-serif;
   font-weight: 700;
-  font-size: 1.15rem;
+  font-size: 1rem;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+@media screen and (max-width: 600px) {
+  .navbar-item.brand {
+    font-size: 0.85rem;
+  }
 }
 
 .section-title {
