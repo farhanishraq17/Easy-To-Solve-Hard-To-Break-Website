@@ -1,0 +1,595 @@
+:root {
+  --accent: #b84a00;  /* the paper's probe colour (#d55e00), darkened for white text */
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Noto Sans', sans-serif;
+}
+
+.footer .icon-link {
+  font-size: 25px;
+  color: #000;
+}
+
+.link-block a {
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+.publication-subtitle {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.62em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.publication-title,
+.publication-authors {
+  font-family: 'Google Sans', sans-serif;
+}
+
+.publication-venue {
+  color: #555;
+  font-weight: bold;
+}
+
+.publication-authors a {
+  color: hsl(204, 86%, 53%) !important;
+}
+
+.publication-authors a:hover {
+  text-decoration: underline;
+}
+
+.author-block {
+  display: inline-block;
+}
+
+/* Institution logos sit just outside the title column on screens 1024px and
+   wider. The title column keeps its full 960px where it can (so the title's
+   first line stays long) and the logos shrink a little on narrower laptops;
+   below 1024px there is no room, so they form a row above the title. */
+.institution-logos {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 1.25rem 2rem 0;
+}
+
+.institution-logos img {
+  display: block;
+  height: 100px;
+  width: auto;
+}
+
+@media screen and (min-width: 1024px) {
+  .hero {
+    --logo: clamp(90px, calc((100vw - 960px) / 2 - 2.5rem), 150px);
+    --hero-w: min(960px, calc(100vw - 2 * (2.5rem + var(--logo))));
+    position: relative;
+  }
+
+  .institution-logos {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: calc(var(--hero-w) + 2 * (var(--logo) + 1rem));
+    padding: 2.25rem 0 0;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .institution-logos a {
+    pointer-events: auto;
+  }
+
+  .institution-logos img {
+    height: var(--logo);
+  }
+
+  .hero .hero-body .container {
+    max-width: var(--hero-w);
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .institution-logos {
+    padding: 1rem 1rem 0;
+  }
+
+  .institution-logos img {
+    height: 88px;
+  }
+}
+
+section[id] {
+  scroll-margin-top: 3.25rem;
+}
+
+.navbar {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.brand {
+  font-family: 'Google Sans', sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.section-title {
+  text-align: center;
+}
+
+.section-title::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin: 0.6rem auto 0;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.section h3.title {
+  margin-top: 2.5rem;
+}
+
+.figure-img {
+  width: 100%;
+  border-radius: 10px;
+}
+
+/* A tagged equation keeps a minimum width, so on phones it scrolls inside its own box. */
+.equation {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Results table: quiet header, hairline rows, our method as a tinted band. */
+.results {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto 2rem;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.results caption {
+  caption-side: bottom;
+  padding-top: 0.75rem;
+  font-size: 0.88rem;
+  text-align: justify;
+  color: #555;
+}
+
+.results th,
+.results td {
+  padding: 0.55rem 0.9rem;
+  border-bottom: 1px solid #ece6e6;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.results th:first-child,
+.results td:first-child {
+  text-align: left;
+}
+
+.results thead th {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #999;
+}
+
+.results small {
+  color: #777;
+}
+
+.results .ours td {
+  border-bottom: 0;
+  background: #fdf1e7;
+  font-weight: 700;
+}
+
+.results .ours td:first-child {
+  border-left: 4px solid var(--accent);
+}
+
+.results .yes {
+  color: var(--accent);
+}
+
+/* Findings, as cards with an accent left border. */
+.finding-list {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.finding-card {
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--accent);
+  background: #fafafa;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* Results slider: tabs, a framed scroll-snap track, arrows and numbered pagination. */
+.slider-tabs {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 1.25rem;
+  padding: 0.3rem;
+  background: #f6f2f2;
+  border: 1px solid #ece3e3;
+  border-radius: 999px;
+}
+
+.slider-tab {
+  padding: 0.45rem 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #555;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.slider-tab i {
+  margin-right: 0.35rem;
+}
+
+.slider-tab:hover {
+  color: var(--accent);
+}
+
+.slider-tab.is-active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.slider-frame {
+  border: 1px solid #ece6e6;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.25rem;
+  background: #faf6f6;
+  border-bottom: 1px solid #f1e8e8;
+}
+
+.slider-title {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #333;
+}
+
+.slider-count {
+  flex-shrink: 0;
+  padding: 0.1rem 0.65rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.slider-body {
+  position: relative;
+}
+
+.slides {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.slides::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  flex: 0 0 100%;
+  margin: 0;
+  padding: 1.25rem 4rem 0.5rem;
+  scroll-snap-align: start;
+}
+
+.fig-zoom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 420px;
+  cursor: zoom-in;
+}
+
+.fig-zoom img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.slide figcaption {
+  max-width: 720px;
+  margin: 1rem auto 0;
+  font-size: 0.88rem;
+  color: #555;
+  text-align: justify;
+}
+
+.slider-arrow {
+  position: absolute;
+  top: calc(1.25rem + 210px);
+  z-index: 1;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 1px solid #e8dddd;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background 0.2s, color 0.2s;
+}
+
+.slider-arrow:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.slider-arrow.prev {
+  left: 0.75rem;
+}
+
+.slider-arrow.next {
+  right: 0.75rem;
+}
+
+.slider-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.75rem 0 1.1rem;
+}
+
+.slider-dot {
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.slider-dot:hover {
+  background: #f6eeee;
+}
+
+.slider-dot.is-active {
+  background: var(--accent);
+  color: #fff;
+}
+
+@media screen and (max-width: 768px) {
+  /* On phones the tabs form one row that scrolls sideways instead of wrapping. */
+  .slider-tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .slider-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .slider-tab {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .slide {
+    padding: 1rem 0.75rem 0.5rem;
+  }
+
+  .fig-zoom {
+    height: 240px;
+  }
+
+  .slider-arrow {
+    display: none;
+  }
+}
+
+.lightbox {
+  max-width: 92vw;
+  max-height: 92vh;
+  padding: 1rem;
+  border: 0;
+  border-radius: 10px;
+  outline: none;
+  cursor: zoom-out;
+}
+
+.lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.lightbox img {
+  display: block;
+  width: min(1200px, 88vw);
+  max-height: 85vh;
+  object-fit: contain;
+}
+
+/* Overview player: a play/pause button, a seek line and the elapsed time. */
+.player svg.diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: pointer;
+}
+
+.player-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.player-bar[hidden] {
+  display: none;
+}
+
+.player-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+.player-toggle svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: currentColor;
+}
+
+.player .icon-play,
+.player.is-paused .icon-pause {
+  display: none;
+}
+
+.player.is-paused .icon-play {
+  display: block;
+}
+
+.player-time {
+  flex-shrink: 0;
+  min-width: 5.5rem;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: #555;
+}
+
+/* Both sliders fill with the accent up to the current value (--p is set by the script). */
+.player-range {
+  --p: 0%;
+  height: 4px;
+  margin: 0;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--p), #e4dcdc var(--p));
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: height 0.15s;
+}
+
+.player-range:hover,
+.player-range:focus-visible {
+  height: 6px;
+}
+
+.player-range::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.player-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.player-seek {
+  flex: 1 1 10rem;
+}
+
+.player-speed {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.player-rate {
+  width: 6rem;
+}
+
+.player-rate-value {
+  min-width: 2.6rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* Large screens: a wider content column, with the figure slider and the
+   results table sized to use it. Text stays at its normal size. */
+@media screen and (min-width: 1408px) {
+  .container.is-max-desktop {
+    max-width: 1200px;
+  }
+
+  .results {
+    max-width: 900px;
+  }
+
+  .fig-zoom {
+    height: 525px;
+  }
+
+  .slide figcaption {
+    max-width: 900px;
+  }
+
+  .slider-arrow {
+    top: calc(1.25rem + 262px);
+  }
+}

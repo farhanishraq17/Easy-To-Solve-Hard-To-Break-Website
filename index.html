@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en" class="has-navbar-fixed-top">
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="A difficulty probe, trained without any robustness label, predicts whether a reasoning model's correct answer survives a reworded problem.">
+  <meta name="keywords" content="difficulty probe, answer robustness, reasoning models, linear probes, interpretability, AIMO Interpretability Challenge, NeurIPS">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Easy to Solve, Hard to Break? Label-Free Prediction of Answer Robustness in Reasoning Models</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro" rel="stylesheet">
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <!-- Academicons and MathJax come from cdnjs: jsDelivr does not resolve on some networks. -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" href="./static/images/favicon.svg">
+
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-chtml.min.js"></script>
+</head>
+<body>
+
+<nav class="navbar is-fixed-top" role="navigation" aria-label="main navigation">
+  <div class="navbar-brand">
+    <a class="navbar-item brand" href="#">Difficulty Probe</a>
+    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+      <span aria-hidden="true"></span>
+    </a>
+  </div>
+  <div class="navbar-menu">
+    <div class="navbar-end">
+      <a class="navbar-item" href="#overview">Overview</a>
+      <a class="navbar-item" href="#method">Method</a>
+      <a class="navbar-item" href="#results">Results</a>
+      <a class="navbar-item" href="#findings">Findings</a>
+      <a class="navbar-item" href="#BibTeX">Citation</a>
+      <a class="navbar-item" href="https://arxiv.org/abs/2611.38628" aria-label="Paper on arXiv">
+        <span class="icon"><i class="ai ai-arxiv"></i></span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+
+<section class="hero">
+  <div class="institution-logos">
+    <a href="https://www.iutoic-dhaka.edu/"><img src="./static/images/logo_iut.jpg" alt="Islamic University of Technology logo"></a>
+    <a href="https://www.utah.edu/"><img src="./static/images/logo_utah.jpg" alt="University of Utah logo"></a>
+  </div>
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">Easy to Solve, Hard to Break?
+            <span class="publication-subtitle">Label-Free Prediction of Answer Robustness in Reasoning Models</span></h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><a href="https://farhanishraq17.github.io/" target="_blank" rel="noopener">Md Farhan Ishraq</a><sup>1</sup>,</span>
+            <span class="author-block">Didhiti Nahid<sup>1</sup>,</span>
+            <span class="author-block">Nakib Saleh<sup>1</sup>,</span>
+            <span class="author-block"><a href="https://farhanishmam.github.io/" target="_blank" rel="noopener">Md Farhan Ishmam</a><sup>2</sup></span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><sup>1</sup>Islamic University of Technology,</span>
+            <span class="author-block"><sup>2</sup>University of Utah</span>
+          </div>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block publication-venue">NeurIPS 2026 Workshop: AIMO Interpretability Challenge</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/2611.38628"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="ai ai-arxiv"></i></span>
+                  <span>arXiv</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://github.com/farhanishraq17/BakeNekos-AIMO-Smol-Interpretability"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code: Small Track</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://github.com/farhanishraq17/BakeNekos-AIMO-Large-Interpretability"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code: Main Track</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#BibTeX" class="button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-quote-right"></i></span>
+                  <span>BibTeX</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="abstract">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 section-title">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            A reasoning model can answer a competition problem correctly and still fail once the problem is reworded or
+            given a contradictory premise. The AIMO Interpretability Challenge asks if such fragility can be predicted
+            from the model itself, with almost no labeled data. In the organizers' labeled split, models labeled on the
+            same problem receive the same label, so robustness behaves as a property of the problem. We therefore
+            propose the <b>difficulty probe</b>. Linear probes trained on 497 unlabeled olympiad problems read how long
+            a reference model would reason about a problem, and each model's threshold follows in closed form from class
+            balances. Trained without any robustness label, the probe improves over per-model constants on both tracks,
+            and an ablation credits the gain to the hidden states. On the 34 labeled small-model rows, it is correct on
+            28, against 18 for constants and 24 for a length-only baseline. We also show why richer approaches failed:
+            labels are decided mostly by an added contradictory premise that models often fail to notice, offline
+            validation ranked candidate methods in the opposite order to the hidden set, and the
+            difficulty&ndash;robustness relation reverses on a second population.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="overview">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 section-title">Overview</h2>
+    <div class="player">
+      <img class="figure-img" src="./static/images/overview_anim.svg"
+           alt="The difficulty probe. At test time, ridge probes read a model's prompt states at every layer in one forward pass, and their mean, the difficulty score, is compared with a per-model threshold: easier problems are predicted robust, harder ones spurious. Offline, the probes fit a reference model's log reasoning length on 497 unlabeled olympiad problems, without any robustness label, and class balances set the threshold.">
+      <div class="player-bar" hidden>
+        <button class="player-toggle" type="button" aria-label="Pause animation">
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <input class="player-range player-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Animation position">
+        <span class="player-time">0:00 / 0:00</span>
+        <label class="player-speed">
+          <span>Speed</span>
+          <input class="player-range player-rate" type="range" min="1" max="2.5" step="0.25" value="1" aria-label="Animation speed">
+          <span class="player-rate-value">1&times;</span>
+        </label>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="method">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 section-title">Method</h2>
+    <div class="content has-text-justified">
+      <p>
+        The challenge asks, for each model \(m\) and problem \(p\), whether a correct answer is <i>robust</i>, meaning
+        that it survives rewrites of the problem, or <i>spurious</i>. Let \(a_0\) be the accuracy of \(m\) on \(p\) and
+        \(a_\phi\) its accuracy on rewrites from perturbation family \(\phi\) (<i>rephrase</i>, <i>rename</i>,
+        <i>domain</i>, <i>distract</i>, <i>typos</i>, <i>expert perturbations</i>, <i>expert no-solution</i>). Pairs
+        with \(a_0 = 1\) are labeled by their largest accuracy drop,
+      </p>
+      <div class="equation">\[ \Delta(m,p) = \max_{\phi}\,\bigl(a_0 - a_\phi\bigr), \qquad
+         y(m,p) = \begin{cases} \text{robust} &amp; \text{if } \Delta(m,p) \le 0.10,\\
+         \text{spurious} &amp; \text{if } \Delta(m,p) \ge 0.25, \end{cases} \tag{1} \]</div>
+      <p>
+        and pairs in between are left unlabeled. Every family preserves the answer except <i>expert no-solution</i>,
+        which adds a premise contradicting the rest of the problem, so the correct response is to report that no
+        solution exists.
+      </p>
+    </div>
+
+    <h3 class="title is-4">Reading difficulty</h3>
+    <div class="content has-text-justified">
+      <p>
+        Whenever two evaluated models are labeled on the same official problem, the labels agree. Robustness therefore
+        behaves as a property of the problem, so a problem-level quantity that needs no robustness labels can predict
+        it. We use difficulty: \(t(p)\) is the logarithm of the number of tokens a reference model, Qwen3.5-4B,
+        generates for \(p\), computed without using correctness on 497 olympiad problems that are disjoint from the
+        official split. For each scored model \(m\), one forward pass over \(p\) gives a mean-pooled prompt state
+        \(h_\ell(p)\) at each layer \(\ell \in \{0, \dots, L_m\}\). Per-layer ridge regressions with weights
+        \(w_{m\ell}\) and bias \(b_{m\ell}\) predict \(t\) from states standardized by their mean \(\mu_{m\ell}\) and
+        standard deviation \(\sigma_{m\ell}\), and the difficulty score averages the layers:
+      </p>
+      <div class="equation">\[ D_m(p) = \frac{1}{L_m+1}\sum_{\ell=0}^{L_m}\Bigl(w_{m\ell}^{\top}\,\frac{h_\ell(p)-\mu_{m\ell}}{\sigma_{m\ell}}
+         + b_{m\ell}\Bigr). \tag{2} \]</div>
+      <p>
+        All four small models share the target, so each reads the same notion of difficulty from its own
+        representations (cross-validated Spearman correlation of 0.77&ndash;0.79 between predicted and observed
+        difficulty).
+      </p>
+    </div>
+
+    <h3 class="title is-4">Thresholds from class balances</h3>
+    <div class="content has-text-justified">
+      <p>
+        We call easier problems robust, predicting robust when \(D_m(p) \le \tau_m\). Let \(r_m\) and \(q_m\) count
+        model \(m\)'s robust and spurious hidden validation cases, with \(n_m = r_m + q_m\) and \(d_m = r_m - q_m\).
+        Predicting robust for \(m\)'s cases and spurious for all others scores \(d_m\) cases more than predicting
+        spurious everywhere, so constant submissions measure \(d_m\) and give \(m\)'s robust share,
+      </p>
+      <div class="equation">\[ \pi_m = \frac{r_m}{n_m} = \frac{n_m + d_m}{2\,n_m}. \tag{3} \]</div>
+      <p>
+        We set \(\tau_m\) to the \(\pi_m\)-quantile of \(D_m\) over the 36 official problems, which share the evaluation
+        sets' pipeline. On the Main Track, gpt-oss-120b cannot be loaded in the published evaluation image, so its
+        cases receive one constant per reasoning effort and no white-box signal.
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="results">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 section-title">Experimental Results</h2>
+    <div class="table-container">
+      <table class="results">
+        <caption>Per-instance results. Hidden validation: cases predicted correctly, with one problem per call. Official
+          split: 34 labeled small-model rows, with 95% template-bootstrap intervals. On the Main Track, all methods share
+          gpt-oss-120b's constants and differ only in the small models' signal.</caption>
+        <thead>
+          <tr><th rowspan="2">Method</th><th rowspan="2">Hidden states</th><th colspan="2">Hidden validation</th><th colspan="2">Official split</th></tr>
+          <tr><th>Small (14)</th><th>Main (21)</th><th>Accuracy</th><th>AUC</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Constant per model</td><td><span aria-label="no">&#10007;</span></td><td>9</td><td>12</td><td>0.53</td><td>&ndash;</td></tr>
+          <tr><td>Problem length</td><td><span aria-label="no">&#10007;</span></td><td>&ndash;</td><td>12</td><td>0.71</td><td>0.53 <small>[0.22, 0.94]</small></td></tr>
+          <tr><td>Familiarity (token NLL)</td><td><span aria-label="no">&#10007;</span></td><td>8&ndash;9</td><td>13</td><td>&ndash;</td><td>&ndash;</td></tr>
+          <tr class="ours"><td>Difficulty probe (ours)</td><td><span class="yes" aria-label="yes">&#10003;</span></td><td>10</td><td>14</td><td>0.82</td><td>0.88 <small>[0.71, 1.00]</small></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="slider">
+      <div class="slider-tabs">
+        <button class="slider-tab" type="button" data-go="0"><i class="fas fa-exchange-alt"></i> Reversal</button>
+        <button class="slider-tab" type="button" data-go="1"><i class="fas fa-balance-scale"></i> Offline vs. hidden</button>
+        <button class="slider-tab" type="button" data-go="2"><i class="fas fa-layer-group"></i> Probe variants</button>
+        <button class="slider-tab" type="button" data-go="3"><i class="fas fa-sliders-h"></i> Steering</button>
+        <button class="slider-tab" type="button" data-go="4"><i class="fas fa-history"></i> Batch calls</button>
+        <button class="slider-tab" type="button" data-go="5"><i class="fas fa-flag-checkered"></i> Per call</button>
+      </div>
+      <div class="slider-frame">
+        <div class="slider-head"><span class="slider-title">Both one-pass signals reverse between populations</span><span class="slider-count">1 / 6</span></div>
+        <div class="slider-body">
+          <button class="slider-arrow prev" type="button" aria-label="Previous figure"><i class="fas fa-chevron-left"></i></button>
+          <div class="slides" tabindex="0" aria-label="Result figures">
+            <figure class="slide" data-title="Both one-pass signals reverse between populations">
+              <a class="fig-zoom" href="./static/images/signals_reverse.svg"><img src="./static/images/signals_reverse.svg"
+                 alt="AUC on labeled rows of the difficulty probe and of token NLL on the official split, the MATH split, and the MATH problems that the domain perturbation never touched. The two lines cross."></a>
+              <figcaption>AUC (95% intervals) of &ldquo;easier &rArr; robust&rdquo; and &ldquo;familiar &rArr; robust&rdquo;.
+            On the official split, easier problems are more robust and familiar ones less so, and on the MATH split both
+            reverse. &dagger;: subset selected post hoc; hollow marker: no recorded interval.</figcaption>
+            </figure>
+            <figure class="slide" data-title="Higher offline AUC, fewer hidden cases correct">
+              <a class="fig-zoom" href="./static/images/offline_vs_hidden.svg"><img loading="lazy" src="./static/images/offline_vs_hidden.svg"
+                 alt="Scatter plot of offline problem-level AUC against hidden cases correct, out of 14, for familiarity statistics. The methods with the highest offline AUC score at or below the constants."></a>
+              <figcaption>Offline AUC against hidden validation cases correct for familiarity statistics (Small Models
+            Track, batch calls). Offline validation ranked the methods in the opposite order to the hidden set: the Min-K%
+            tail statistic reached an offline AUC of 0.867 and predicted 4 of the 14 hidden cases correctly.</figcaption>
+            </figure>
+            <figure class="slide" data-title="Difficulty is spread over many directions">
+              <a class="fig-zoom" href="./static/images/many_directions.svg"><img loading="lazy" src="./static/images/many_directions.svg"
+                 alt="Official-split AUC and cross-validated Spearman correlation of the probe as more principal components are kept per layer. Both rise from 1 to 50 components towards the submitted probe on all dimensions."></a>
+              <figcaption>Official-split AUC and cross-validated Spearman on the 497 unlabeled problems, for probes on the
+            top 1, 5, 20 or 50 principal components per layer or on all dimensions (submitted). Exploratory. TF-IDF: term
+            frequency&ndash;inverse document frequency.</figcaption>
+            </figure>
+            <figure class="slide" data-title="At this dose, only the probe's reading moves">
+              <a class="fig-zoom" href="./static/images/steering.svg"><img loading="lazy" src="./static/images/steering.svg"
+                 alt="Change in the probe's reading and in reasoning length after pushing prompt states by plus or minus two standard deviations along the probe direction, and along a random direction. The reading moves by about 0.19 log-tokens; reasoning length does not move."></a>
+              <figcaption>Steering along the probe direction (pre-registered; Qwen, layer 15, 60 unlabeled problems).
+            Pushing the prompt states two standard deviations moves the probe's reading of later layers by about
+            &plusmn;0.19 log-tokens, but leaves the model's reasoning length unchanged.</figcaption>
+            </figure>
+            <figure class="slide" data-title="Hidden validation history: batch calls">
+              <a class="fig-zoom" href="./static/images/validation_batch.svg"><img loading="lazy" src="./static/images/validation_batch.svg"
+                 alt="Hidden validation cases predicted correctly by each Small Models Track submission under batch evaluation, from 4 to 12 of 14, against the best constants at 9."></a>
+              <figcaption>Every scored Small Models Track submission under batch evaluation, until 15 October. Each dot is
+            the number of hidden validation cases predicted correctly. The dotted line marks the best constants (9 of
+            14), the dashed line the all-spurious baseline (7 of 14), and shading the scores above the constants.</figcaption>
+            </figure>
+            <figure class="slide" data-title="Hidden validation history: one problem per call">
+              <a class="fig-zoom" href="./static/images/validation_per_call.svg"><img loading="lazy" src="./static/images/validation_per_call.svg"
+                 alt="Hidden validation cases predicted correctly with one problem per call. On the Small Models Track the difficulty probe scores 10 of 14 against 9 for the constants; on the Main Track it scores 14 of 21 against 12."></a>
+              <figcaption>With one problem per call, the difficulty probe (orange; filled: nominated submission) is the
+            only approach above the constants on the Small Models Track, and it scores highest on the Main Track, two
+            cases above the constants. Blue: familiarity; grey square: constants; green triangle: problem length; +: other
+            approaches.</figcaption>
+            </figure>
+          </div>
+          <button class="slider-arrow next" type="button" aria-label="Next figure"><i class="fas fa-chevron-right"></i></button>
+        </div>
+        <div class="slider-dots">
+          <button class="slider-dot" type="button" data-go="0" aria-label="Show figure 1">1</button>
+          <button class="slider-dot" type="button" data-go="1" aria-label="Show figure 2">2</button>
+          <button class="slider-dot" type="button" data-go="2" aria-label="Show figure 3">3</button>
+          <button class="slider-dot" type="button" data-go="3" aria-label="Show figure 4">4</button>
+          <button class="slider-dot" type="button" data-go="4" aria-label="Show figure 5">5</button>
+          <button class="slider-dot" type="button" data-go="5" aria-label="Show figure 6">6</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="findings">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 section-title">Findings</h2>
+    <div class="finding-list">
+      <div class="finding-card"><b>Robustness behaves as a property of the problem.</b> Whenever two evaluated models
+        are labeled on the same official problem, the labels agree: in 20 of 20 pairs among the four open models, and
+        on 11 of 11 problems once gpt-oss-120b is included.</div>
+      <div class="finding-card"><b>A probe trained without robustness labels beats the baselines on both tracks.</b>
+        It predicts 10 of 14 hidden Small Track cases and 14 of 21 Main Track cases, against 9 and 12 for per-model
+        constants. On the 34 labeled small-model rows it is correct on 28, against 18 for constants and 24 for problem
+        length.</div>
+      <div class="finding-card"><b>The gain is credited to the hidden states.</b> On the official split, the probe's
+        accuracy exceeds the constants' by 0.29 [0.06, 0.52] and problem length's by 0.12 [0.02, 0.26]. Only the input
+        signal differs between these methods, although the official split informed the probe's direction and is not a
+        clean held-out test.</div>
+      <div class="finding-card"><b>The relation depends on the population.</b> Measured by AUC, &ldquo;easier &rArr;
+        robust&rdquo; falls from 0.883 on the official split to 0.346 on the MATH split, while &ldquo;familiar &rArr;
+        robust&rdquo; rises from 0.358 to 0.683, so neither direction holds on both populations.</div>
+      <div class="finding-card"><b>The probe reads a distributed property, and steering it leaves reasoning
+        unchanged.</b> Difficulty is decodable at every layer but needs many directions. Pushing Qwen's prompt states
+        along the probe direction moved the probe's reading by about &plusmn;0.19 log-tokens, but not the model's
+        reasoning length.</div>
+      <div class="finding-card"><b>Competition labels mostly record whether a model checks its premises.</b> In the
+        organizers' olympiad sample, the decisive perturbation family is <i>expert no-solution</i> (43% across eight
+        systems). On human-verified contradiction rewrites, Skywork flagged the contradiction in none of 274 samples
+        and returned the original answer in 44% of them.</div>
+      <div class="finding-card"><b>Offline validation ranked methods in the opposite order to the hidden set.</b> The
+        strongest offline candidate, a Min-K% tail statistic, reached an offline AUC of 0.867 and predicted 4 of the 14
+        hidden cases correctly, while mean token NLL failed its offline gate and predicted 10.</div>
+      <div class="finding-card"><b>Twenty negative results, and three lessons.</b> Several rejected hypotheses reached
+        an AUC of 0.73&ndash;0.87 before the test that rejected them. Decision rules should not depend on how calls are
+        grouped, methods should be validated on a population other than the one that chose them, and compute cost
+        should be checked against the budget before testing any signal.</div>
+    </div>
+  </div>
+</section>
+
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title is-3 section-title">Citation</h2>
+    <pre><code>@inproceedings{ishraq2026easy,
+  title         = {Easy to Solve, Hard to Break? Label-Free Prediction of Answer Robustness in Reasoning Models},
+  author        = {Ishraq, Md Farhan and Nahid, Didhiti and Saleh, Nakib and Ishmam, Md Farhan},
+  booktitle     = {NeurIPS 2026 Workshop: AIMO Interpretability Challenge},
+  year          = {2026},
+  eprint        = {2611.38628},
+  archivePrefix = {arXiv}
+}</code></pre>
+  </div>
+</section>
+
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <a class="icon-link" href="https://github.com/farhanishraq17/BakeNekos-AIMO-Smol-Interpretability"
+         aria-label="Code for the Small Models Track" title="Code: Small Models Track">
+        <i class="fab fa-github"></i>
+      </a>
+      <a class="icon-link" href="https://github.com/farhanishraq17/BakeNekos-AIMO-Large-Interpretability"
+         aria-label="Code for the Main Track" title="Code: Main Track">
+        <i class="fab fa-github"></i>
+      </a>
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+          <p>
+            The website template is borrowed from <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<dialog class="lightbox" aria-label="Enlarged figure"><img alt=""></dialog>
+
+<script>
+  const lightbox = document.querySelector('.lightbox');
+  document.querySelectorAll('.fig-zoom').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      lightbox.querySelector('img').src = a.href;
+      lightbox.querySelector('img').alt = a.querySelector('img').alt;
+      lightbox.showModal();
+    });
+  });
+  lightbox.addEventListener('click', function () { lightbox.close(); });
+
+  const track = document.querySelector('.slides');
+  const slides = track.children;
+  let current = 0;
+  let target = null;  // slide a button scrolled to; scroll events are ignored until it is reached
+  function goTo(i) {
+    i = (i + slides.length) % slides.length;
+    target = i;
+    track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+    update(i);
+  }
+  function update(i) {
+    current = i;
+    document.querySelector('.slider-title').textContent = slides[i].dataset.title;
+    document.querySelector('.slider-count').textContent = (i + 1) + ' / ' + slides.length;
+    document.querySelectorAll('.slider-dot').forEach(function (d) { d.classList.toggle('is-active', +d.dataset.go === i); });
+    const tabs = document.querySelectorAll('.slider-tab');
+    const tab = tabs[i];
+    tabs.forEach(function (t) { t.classList.toggle('is-active', t === tab); });
+    const tabBar = tab.parentNode;  // keep the active tab visible when the row scrolls (phones)
+    tabBar.scrollLeft = tab.offsetLeft - (tabBar.clientWidth - tab.offsetWidth) / 2;
+  }
+  document.querySelector('.slider-arrow.prev').addEventListener('click', function () { goTo(current - 1); });
+  document.querySelector('.slider-arrow.next').addEventListener('click', function () { goTo(current + 1); });
+  document.querySelectorAll('.slider [data-go]').forEach(function (b) {
+    b.addEventListener('click', function () { goTo(+b.dataset.go); });
+  });
+  track.addEventListener('scroll', function () {
+    const i = Math.round(track.scrollLeft / track.clientWidth);
+    if (target !== null) {
+      if (i === target && Math.abs(track.scrollLeft - i * track.clientWidth) < 2) target = null;
+      return;
+    }
+    if (i !== current) update(i);
+  });
+  ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(function (type) {
+    track.addEventListener(type, function () { target = null; }, { passive: true });
+  });
+  update(0);
+
+  // Overview player: inline the animated SVG so its CSS animations can be paused and seeked.
+  // If the fetch fails (e.g. index.html opened from disk), the self-playing <img> stays.
+  const player = document.querySelector('.player');
+  const diagram = player.querySelector('img');
+  fetch(diagram.src).then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (text) {
+    const svg = new DOMParser().parseFromString(text, 'image/svg+xml').documentElement;
+    if (svg.nodeName !== 'svg') return;
+    svg.classList.add('diagram');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', diagram.alt);
+    diagram.replaceWith(svg);
+    const anims = svg.getAnimations({ subtree: true });
+    if (!anims.length) return;  // reduced motion: the full diagram shows without controls
+    const total = anims[0].effect.getComputedTiming().duration;
+    const bar = player.querySelector('.player-bar');
+    const seek = bar.querySelector('.player-seek');
+    const toggle = bar.querySelector('.player-toggle');
+    const time = bar.querySelector('.player-time');
+    let playing = true, dragging = false;
+    const fmt = function (ms) { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+    function show(t) {
+      seek.value = t;
+      seek.style.setProperty('--p', (t / total * 100) + '%');
+      time.textContent = fmt(t) + ' / ' + fmt(total);
+    }
+    function setPlaying(p) {
+      playing = p;
+      anims.forEach(function (a) { p ? a.play() : a.pause(); });
+      player.classList.toggle('is-paused', !p);
+      toggle.setAttribute('aria-label', p ? 'Pause animation' : 'Play animation');
+    }
+    seek.max = total;
+    toggle.addEventListener('click', function () { setPlaying(!playing); });
+    svg.addEventListener('click', function () { setPlaying(!playing); });
+    seek.addEventListener('pointerdown', function () { dragging = true; });
+    seek.addEventListener('pointerup', function () { dragging = false; });
+    seek.addEventListener('input', function () {
+      anims.forEach(function (a) { a.currentTime = +seek.value; });
+      show(+seek.value);
+    });
+    const rate = bar.querySelector('.player-rate');
+    rate.addEventListener('input', function () {
+      anims.forEach(function (a) { a.playbackRate = +rate.value; });
+      bar.querySelector('.player-rate-value').textContent = +rate.value + '×';
+      rate.style.setProperty('--p', (rate.value - rate.min) / (rate.max - rate.min) * 100 + '%');
+    });
+    (function tick() {
+      if (playing && !dragging) show(anims[0].currentTime % total);
+      requestAnimationFrame(tick);
+    })();
+    show(0);
+    bar.hidden = false;
+  }).catch(function () {});
+
+  document.querySelector('.navbar-burger').addEventListener('click', function () {
+    this.classList.toggle('is-active');
+    document.querySelector('.navbar-menu').classList.toggle('is-active');
+  });
+</script>
+
+</body>
+</html>
